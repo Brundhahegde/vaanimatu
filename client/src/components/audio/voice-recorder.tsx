@@ -46,6 +46,20 @@ export function VoiceRecorder() {
       setIsRecording(true);
     } catch (error) {
       console.error('Error starting recording:', error);
+      const errorName = error instanceof DOMException ? error.name : 'Unknown';
+      let userMessage = 'Could not access microphone: ';
+      
+      if (errorName === 'NotAllowedError') {
+        userMessage += 'Permission denied. Please check your browser microphone permissions.';
+      } else if (errorName === 'NotFoundError') {
+        userMessage += 'No microphone found on this device.';
+      } else if (errorName === 'NotReadableError') {
+        userMessage += 'Microphone is already in use or unavailable.';
+      } else {
+        userMessage += error instanceof Error ? error.message : 'Unknown error';
+      }
+      
+      alert(userMessage);
     }
   };
 

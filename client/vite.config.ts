@@ -13,8 +13,17 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'assets',
   },
+  css: {
+    postcss: './postcss.config.js',
+  },
   server: {
-    host: true,
-    port: 3000
+    host: '0.0.0.0',
+    port: 5173,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+      }
+    }
   }
 })

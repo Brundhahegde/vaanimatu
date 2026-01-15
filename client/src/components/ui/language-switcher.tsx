@@ -41,6 +41,7 @@ export function LanguageSwitcher({ className, variant = 'default' }: LanguageSwi
             onClick={() => setIsOpen(!isOpen)}
             className="w-14 h-14 rounded-full bg-primary hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
             size="icon"
+            aria-label="Toggle language selection"
           >
             <Globe className="w-6 h-6 text-white" />
           </Button>

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { DAFProcessor } from "@/components/audio/daf-processor";
+import { MicrophonePermissionAlert } from "@/components/audio/microphone-permission-alert";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -99,6 +100,11 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-100 via-pink-50 to-orange-100 pt-20">
       <Header />
+      
+      {/* Microphone Permission Alert */}
+      <div className="container mx-auto px-4 pt-4">
+        <MicrophonePermissionAlert />
+      </div>
       
       {/* Hero Section */}
       <section className="py-12 md:py-20 bg-gradient-to-br from-pink-500 via-purple-500 to-blue-500 relative overflow-hidden">

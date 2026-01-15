@@ -52,39 +52,58 @@ export function DAFProcessor({ onSessionStart, onSessionEnd, referenceText, onCo
       
       // Start recording simultaneously
       console.log('Starting recording...');
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-      chunksRef.current = [];
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        mediaRecorderRef.current = mediaRecorder;
+        chunksRef.current = [];
 
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          chunksRef.current.push(event.data);
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            chunksRef.current.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          console.log('MediaRecorder stopped, chunks:', chunksRef.current.length);
+          if (chunksRef.current.length > 0) {
+            const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
+            console.log('Created blob:', blob.size, 'bytes');
+            const url = URL.createObjectURL(blob);
+            console.log('Created audio URL:', url);
+            setAudioUrl(url);
+          }
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start(1000); // Collect data every second
+        console.log('Recording started successfully');
+        
+        if (onSessionStart) {
+          onSessionStart();
         }
-      };
-
-      mediaRecorder.onstop = () => {
-        console.log('MediaRecorder stopped, chunks:', chunksRef.current.length);
-        if (chunksRef.current.length > 0) {
-          const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-          console.log('Created blob:', blob.size, 'bytes');
-          const url = URL.createObjectURL(blob);
-          console.log('Created audio URL:', url);
-          setAudioUrl(url);
+      } catch (micError) {
+        console.error('Microphone access error:', micError);
+        const errorName = micError instanceof DOMException ? micError.name : 'Unknown';
+        let userMessage = 'Could not access microphone: ';
+        
+        if (errorName === 'NotAllowedError') {
+          userMessage += 'Permission denied. Please check your browser microphone permissions.';
+        } else if (errorName === 'NotFoundError') {
+          userMessage += 'No microphone found on this device.';
+        } else if (errorName === 'NotReadableError') {
+          userMessage += 'Microphone is already in use or unavailable.';
+        } else {
+          userMessage += micError instanceof Error ? micError.message : 'Unknown error';
         }
-        stream.getTracks().forEach(track => track.stop());
-      };
-
-      mediaRecorder.start(1000); // Collect data every second
-      console.log('Recording started successfully');
-      
-      if (onSessionStart) {
-        onSessionStart();
+        
+        alert(userMessage);
+        throw micError;
       }
     } catch (error) {
       console.error('Error starting DAF and recording:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-      alert('Error: ' + errorMessage);
+      console.error('Full error details:', error);
     }
   };
 
